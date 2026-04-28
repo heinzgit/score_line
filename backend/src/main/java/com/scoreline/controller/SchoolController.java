@@ -1,0 +1,37 @@
+package com.scoreline.controller;
+
+import com.scoreline.dto.Result;
+import com.scoreline.dto.SchoolDTO;
+import com.scoreline.dto.SchoolQueryRequest;
+import com.scoreline.dto.SchoolQueryByRangeRequest;
+import com.scoreline.entity.AdmissionScore;
+import com.scoreline.service.SchoolService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/schools")
+public class SchoolController {
+
+    private final SchoolService schoolService;
+
+    public SchoolController(SchoolService schoolService) {
+        this.schoolService = schoolService;
+    }
+
+    @GetMapping("/{name}/scores")
+    public Result<List<AdmissionScore>> getSchoolScores(@PathVariable String name) {
+        return Result.success(schoolService.getSchoolScoreHistory(name));
+    }
+
+    @PostMapping("/query")
+    public Result<List<SchoolDTO>> queryByScore(@RequestBody SchoolQueryRequest request) {
+        return Result.success(schoolService.querySchoolsByScore(request));
+    }
+
+    @PostMapping("/query/range")
+    public Result<List<SchoolDTO>> queryByScoreRange(@RequestBody SchoolQueryByRangeRequest request) {
+        return Result.success(schoolService.querySchoolsByScoreRange(request));
+    }
+}
