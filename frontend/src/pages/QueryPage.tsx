@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Form, Select, Input, InputNumber, Table, Card, Typography, Button, Space } from 'antd'
+import { Form, Select, Input, InputNumber, Table, Card, Typography, Button } from 'antd'
 import { Link } from 'react-router-dom'
 import { schoolService } from '../services/api'
 import type { SchoolDTO } from '../types'

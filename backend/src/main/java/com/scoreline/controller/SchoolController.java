@@ -21,8 +21,11 @@ public class SchoolController {
     }
 
     @GetMapping("/{name}/scores")
-    public Result<List<AdmissionScore>> getSchoolScores(@PathVariable String name) {
-        return Result.success(schoolService.getSchoolScoreHistory(name));
+    public Result<List<AdmissionScore>> getSchoolScores(
+            @PathVariable String name,
+            @RequestParam(required = false) String districtName,
+            @RequestParam(required = false) Integer year) {
+        return Result.success(schoolService.getSchoolScoreHistory(name, districtName, year));
     }
 
     @PostMapping("/query")

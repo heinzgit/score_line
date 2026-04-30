@@ -7,8 +7,13 @@ const api = axios.create({
 })
 
 export const schoolService = {
-  getScores: (name: string) =>
-    api.get<Result<AdmissionScore[]>>(`/schools/${encodeURIComponent(name)}/scores`).then(res => res.data.data),
+  getScores: (name: string, districtName?: string, year?: number) => {
+    const params = new URLSearchParams();
+    if (districtName) params.append('districtName', districtName);
+    if (year) params.append('year', String(year));
+    const queryString = params.toString();
+    return api.get<Result<AdmissionScore[]>>(`/schools/${encodeURIComponent(name)}/scores${queryString ? '?' + queryString : ''}`).then(res => res.data.data);
+  },
 
   queryByScore: (params: SchoolQueryRequest) =>
     api.post<Result<SchoolDTO[]>>('/schools/query', params).then(res => res.data.data),

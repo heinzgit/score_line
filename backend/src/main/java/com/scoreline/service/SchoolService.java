@@ -21,28 +21,38 @@ public class SchoolService {
         this.admissionScoreRepository = admissionScoreRepository;
     }
 
-    public List<AdmissionScore> getSchoolScoreHistory(String schoolName) {
+    public List<AdmissionScore> getSchoolScoreHistory(String schoolName, String districtName, Integer year) {
         String pattern = schoolName.endsWith("*")
                 ? schoolName.substring(0, schoolName.length() - 1) + "%"
                 : schoolName + "%";
-        List<AdmissionScore> scores = admissionScoreRepository.findBySchoolNameLike(pattern);
+        List<AdmissionScore> scores = admissionScoreRepository.findBySchoolNameLikeWithOptionalFilters(pattern, districtName, year);
         return scores.stream()
                 .sorted(Comparator
                         .comparing((AdmissionScore s) -> BATCH_ORDER.indexOf(s.getBatchType()))
-                        .thenComparing(AdmissionScore::getYear, Comparator.reverseOrder()))
+                        .thenComparing(AdmissionScore::getYear, Comparator.reverseOrder())
+                        .thenComparing((s1, s2) -> s2.getScore().compareTo(s1.getScore())))
                 .collect(Collectors.toList());
     }
 
     public List<SchoolDTO> querySchoolsByScore(SchoolQueryRequest request) {
-        Integer startYear = request.getYear() != null ? request.getYear() - 3 : 2023;
-        List<AdmissionScore> allScores = admissionScoreRepository.findByDistrictNameAndYearAfter(
-                request.getDistrictName(), startYear);
-
-        if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
-            List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
-                    .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYearAfter(
-                            request.getDistrictName(), "名额分配到校", request.getJuniorHighName(), startYear);
-            allScores.addAll(schoolQuotaScores);
+        List<AdmissionScore> allScores;
+        if (request.getYear() != null) {
+            allScores = admissionScoreRepository.findByDistrictNameAndYear(request.getDistrictName(), request.getYear());
+            if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
+                List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
+                        .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYear(
+                                request.getDistrictName(), "名额分配到校", request.getJuniorHighName(), request.getYear());
+                allScores.addAll(schoolQuotaScores);
+            }
+        } else {
+            Integer startYear = 2023;
+            allScores = admissionScoreRepository.findByDistrictNameAndYearAfter(request.getDistrictName(), startYear);
+            if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
+                List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
+                        .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYearAfter(
+                                request.getDistrictName(), "名额分配到校", request.getJuniorHighName(), startYear);
+                allScores.addAll(schoolQuotaScores);
+            }
         }
 
         final BigDecimal studentScore = request.getScore();
@@ -62,17 +72,39 @@ public class SchoolService {
     }
 
     public List<SchoolDTO> querySchoolsByScoreRange(SchoolQueryByRangeRequest request) {
-        Integer startYear = request.getYear() != null ? request.getYear() - 3 : 2023;
-        List<AdmissionScore> allScores = admissionScoreRepository.findByDistrictNameAndScoreRange(
-                request.getDistrictName(), startYear,
-                BigDecimal.valueOf(request.getScoreMin()),
-                BigDecimal.valueOf(request.getScoreMax()));
+        BigDecimal scoreMin = BigDecimal.valueOf(request.getScoreMin());
+        BigDecimal scoreMax = BigDecimal.valueOf(request.getScoreMax());
 
-        if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
-            List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
-                    .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYearAfter(
-                            request.getDistrictName(), "名额分配到校", request.getJuniorHighName(), startYear);
-            allScores.addAll(schoolQuotaScores);
+        List<AdmissionScore> allScores;
+        if (request.getYear() != null) {
+            allScores = admissionScoreRepository.findByDistrictNameAndYearAndScoreRange(
+                    request.getDistrictName(), request.getYear(), scoreMin, scoreMax);
+            if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
+                List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
+                        .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYear(
+                                request.getDistrictName(), "名额分配到校", request.getJuniorHighName(), request.getYear());
+                schoolQuotaScores = schoolQuotaScores.stream()
+                        .filter(s -> s.getScore() != null
+                                && s.getScore().compareTo(scoreMin) >= 0
+                                && s.getScore().compareTo(scoreMax) <= 0)
+                        .collect(Collectors.toList());
+                allScores.addAll(schoolQuotaScores);
+            }
+        } else {
+            Integer startYear = 2023;
+            allScores = admissionScoreRepository.findByDistrictNameAndScoreRange(
+                    request.getDistrictName(), startYear, scoreMin, scoreMax);
+            if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
+                List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
+                        .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYearAfter(
+                                request.getDistrictName(), "名额分配到校", request.getJuniorHighName(), startYear);
+                schoolQuotaScores = schoolQuotaScores.stream()
+                        .filter(s -> s.getScore() != null
+                                && s.getScore().compareTo(scoreMin) >= 0
+                                && s.getScore().compareTo(scoreMax) <= 0)
+                        .collect(Collectors.toList());
+                allScores.addAll(schoolQuotaScores);
+            }
         }
 
         return allScores.stream()
