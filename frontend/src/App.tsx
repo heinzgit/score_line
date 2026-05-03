@@ -4,6 +4,7 @@ import zhCN from 'antd/locale/zh_CN'
 import HomePage from './pages/HomePage'
 import QueryPage from './pages/QueryPage'
 import SchoolSearchPage from './pages/SchoolSearchPage'
+import AIChatPage from './pages/AIChatPage'
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/query" element={<QueryPage />} />
           <Route path="/school-search" element={<SchoolSearchPage />} />
+          <Route path="/ai-chat" element={<AIChatPage />} />
         </Routes>
       </BrowserRouter>
     </ConfigProvider>

@@ -39,4 +39,18 @@ export interface Result<T> {
   data: T;
 }
 
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatRequest {
+  message: string;
+  history?: ChatMessage[];
+  districtName?: string;
+  score?: number;
+  juniorHighName?: string;
+  year?: number;
+}
+
 export const BATCH_TYPES = ['名额分配到区', '名额分配到校', '平行志愿'] as const;

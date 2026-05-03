@@ -1,6 +1,6 @@
 import { Card, Button } from 'antd'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRightOutlined } from '@ant-design/icons'
+import { ArrowRightOutlined, RobotOutlined } from '@ant-design/icons'
 
 const HomePage = () => {
   const navigate = useNavigate()
@@ -13,12 +13,15 @@ const HomePage = () => {
         <p style={{ margin: '20px 0', color: '#666' }}>
           根据您的中考分数，查询可录取的学校
         </p>
-        <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
           <Button type="primary" size="large" onClick={() => navigate('/query')}>
             按分数查学校 <ArrowRightOutlined />
           </Button>
           <Button size="large" onClick={() => navigate('/school-search')}>
             查学校分数线 <ArrowRightOutlined />
+          </Button>
+          <Button size="large" icon={<RobotOutlined />} onClick={() => navigate('/ai-chat')}>
+            AI智能咨询 <ArrowRightOutlined />
           </Button>
         </div>
       </Card>
