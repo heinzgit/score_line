@@ -7,13 +7,14 @@ import type { SchoolDTO } from '../types'
 const { Title } = Typography
 
 const DISTRICTS = ['杨浦', '虹口', '静安', '普陀', '黄浦', '徐汇', '长宁', '闵行', '嘉定', '松江', '青浦', '金山', '浦东', '奉贤', '宝山', '崇明']
+const BATCH_TYPES = ['平行志愿', '名额分配到区', '名额分配到校']
 
 const QueryPage = () => {
   const [form] = Form.useForm()
   const [results, setResults] = useState<SchoolDTO[]>([])
   const [loading, setLoading] = useState(false)
 
-  const handleQuery = async (values: { districtName: string; scoreMin: number; scoreMax: number; year?: number; juniorHighName?: string }) => {
+  const handleQuery = async (values: { districtName: string; scoreMin: number; scoreMax: number; year?: number; batchType?: string; juniorHighName?: string }) => {
     setLoading(true)
     try {
       const data = await schoolService.queryByScoreRange({
@@ -21,6 +22,7 @@ const QueryPage = () => {
         scoreMin: values.scoreMin,
         scoreMax: values.scoreMax,
         year: values.year,
+        batchType: values.batchType,
         juniorHighName: values.juniorHighName,
       })
       setResults(data)
@@ -60,6 +62,13 @@ const QueryPage = () => {
           </Form.Item>
           <Form.Item name="year" label="参考年份">
             <InputNumber min={2020} max={2025} style={{ width: 120 }} placeholder="不填查3年" />
+          </Form.Item>
+          <Form.Item name="batchType" label="批次">
+            <Select style={{ width: 130 }} allowClear placeholder="不填查全部">
+              {BATCH_TYPES.map(b => (
+                <Select.Option key={b} value={b}>{b}</Select.Option>
+              ))}
+            </Select>
           </Form.Item>
           <Form.Item name="juniorHighName" label="初中名称">
             <Input style={{ width: 200 }} placeholder="名额分配到校时填写" />

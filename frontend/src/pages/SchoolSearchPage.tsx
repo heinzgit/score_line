@@ -8,6 +8,7 @@ import type { AdmissionScore } from '../types'
 const { Title } = Typography
 
 const DISTRICTS = ['杨浦', '虹口', '静安', '普陀', '黄浦', '徐汇', '长宁', '闵行', '嘉定', '松江', '青浦', '金山', '浦东', '奉贤', '宝山', '崇明']
+const BATCH_TYPES = ['平行志愿', '名额分配到区', '名额分配到校']
 
 const SchoolSearchPage = () => {
   const [form] = Form.useForm()
@@ -16,12 +17,12 @@ const SchoolSearchPage = () => {
   const [searchKeyword, setSearchKeyword] = useState('')
   const [searchParams, setSearchParams] = useState<{ districtName?: string; year?: number }>({})
 
-  const handleSearch = async (values: { schoolName: string; districtName?: string; year?: number }) => {
+  const handleSearch = async (values: { schoolName: string; districtName?: string; year?: number; batchType?: string }) => {
     setLoading(true)
     setSearchKeyword(values.schoolName)
     setSearchParams({ districtName: values.districtName, year: values.year })
     try {
-      const data = await schoolService.getScores(values.schoolName, values.districtName, values.year)
+      const data = await schoolService.getScores(values.schoolName, values.districtName, values.year, values.batchType)
       setScores(data)
       if (data.length === 0) {
         message.info('未找到该学校的记录')
@@ -50,7 +51,7 @@ const SchoolSearchPage = () => {
       grouped[year].count += 1
     }
     return Object.values(grouped)
-      .map(item => ({ year: item.year, score: Math.round(item.totalScore / item.count) }))
+      .map(item => ({ year: item.year, score: parseFloat((item.totalScore / item.count).toFixed(1)) }))
       .sort((a, b) => a.year - b.year)
   }
 
@@ -71,9 +72,9 @@ const SchoolSearchPage = () => {
     return (
       <Card title={`${batchType} 录取分数趋势`} style={{ width: 400 }}>
         <ResponsiveContainer width="100%" height={250}>
-          <LineChart data={data} margin={{ top: 20, right: 20, bottom: 20, left: 0 }}>
+          <LineChart data={data} margin={{ top: 20, right: 20, bottom: 20, left: 30 }}>
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="year" />
+            <XAxis dataKey="year" domain={['dataMin', 'dataMax']} padding={{ left: 20, right: 20 }} />
             <YAxis
               domain={[yMin, yMax]}
               tickCount={Math.floor((yMax - yMin) / tickInterval) + 1}
@@ -115,6 +116,13 @@ const SchoolSearchPage = () => {
           </Form.Item>
           <Form.Item name="year" label="参考年份">
             <InputNumber min={2020} max={2025} style={{ width: 100 }} placeholder="不填查全部" />
+          </Form.Item>
+          <Form.Item name="batchType" label="批次">
+            <Select style={{ width: 130 }} allowClear placeholder="选择批次">
+              {BATCH_TYPES.map(b => (
+                <Select.Option key={b} value={b}>{b}</Select.Option>
+              ))}
+            </Select>
           </Form.Item>
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={loading}>查询</Button>

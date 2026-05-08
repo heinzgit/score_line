@@ -24,8 +24,9 @@ public class SchoolController {
     public Result<List<AdmissionScore>> getSchoolScores(
             @PathVariable String name,
             @RequestParam(required = false) String districtName,
-            @RequestParam(required = false) Integer year) {
-        return Result.success(schoolService.getSchoolScoreHistory(name, districtName, year));
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) String batchType) {
+        return Result.success(schoolService.getSchoolScoreHistory(name, districtName, year, batchType));
     }
 
     @PostMapping("/query")

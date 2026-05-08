@@ -220,7 +220,7 @@ public class AiChatService {
                     String districtName = paramArr.length > 1 && !paramArr[1].isEmpty() ? paramArr[1] : null;
                     Integer year = paramArr.length > 2 && !paramArr[2].isEmpty() ? Integer.parseInt(paramArr[2]) : null;
                     log.info("[API:getScores] 学校: {}, 区: {}, 年份: {}", schoolName, districtName, year);
-                    var scores = schoolService.getSchoolScoreHistory(schoolName, districtName, year);
+                    var scores = schoolService.getSchoolScoreHistory(schoolName, districtName, year, null);
                     String result = formatScores(scores);
                     log.info("[API:getScores] 返回结果:\n{}", result);
                     return result;

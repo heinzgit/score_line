@@ -5,6 +5,7 @@ public class SchoolQueryByRangeRequest {
     private Integer scoreMin;
     private Integer scoreMax;
     private Integer year;
+    private String batchType;
     private String juniorHighName;
 
     public SchoolQueryByRangeRequest() {}
@@ -17,6 +18,8 @@ public class SchoolQueryByRangeRequest {
     public void setScoreMax(Integer scoreMax) { this.scoreMax = scoreMax; }
     public Integer getYear() { return year; }
     public void setYear(Integer year) { this.year = year; }
+    public String getBatchType() { return batchType; }
+    public void setBatchType(String batchType) { this.batchType = batchType; }
     public String getJuniorHighName() { return juniorHighName; }
     public void setJuniorHighName(String juniorHighName) { this.juniorHighName = juniorHighName; }
 }

@@ -21,6 +21,7 @@ export interface SchoolQueryByRangeRequest {
   scoreMin: number;
   scoreMax: number;
   year?: number;
+  batchType?: string;
   juniorHighName?: string;
 }
 

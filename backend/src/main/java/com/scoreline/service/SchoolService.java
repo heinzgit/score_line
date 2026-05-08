@@ -21,11 +21,13 @@ public class SchoolService {
         this.admissionScoreRepository = admissionScoreRepository;
     }
 
-    public List<AdmissionScore> getSchoolScoreHistory(String schoolName, String districtName, Integer year) {
+    public List<AdmissionScore> getSchoolScoreHistory(String schoolName, String districtName, Integer year, String batchType) {
         String pattern = schoolName.endsWith("*")
                 ? schoolName.substring(0, schoolName.length() - 1) + "%"
                 : schoolName + "%";
-        List<AdmissionScore> scores = admissionScoreRepository.findBySchoolNameLikeWithOptionalFilters(pattern, districtName, year);
+        List<AdmissionScore> scores = admissionScoreRepository.findBySchoolNameLikeWithOptionalFilters(pattern, districtName, year, batchType);
+        System.out.println("DEBUG getSchoolScoreHistory - schoolName: " + schoolName + ", districtName: " + districtName + ", year: " + year + ", batchType: " + batchType);
+        System.out.println("DEBUG query result count: " + scores.size());
         return scores.stream()
                 .sorted(Comparator
                         .comparing((AdmissionScore s) -> BATCH_ORDER.indexOf(s.getBatchType()))
@@ -74,11 +76,12 @@ public class SchoolService {
     public List<SchoolDTO> querySchoolsByScoreRange(SchoolQueryByRangeRequest request) {
         BigDecimal scoreMin = BigDecimal.valueOf(request.getScoreMin());
         BigDecimal scoreMax = BigDecimal.valueOf(request.getScoreMax());
+        String batchType = request.getBatchType();
 
         List<AdmissionScore> allScores;
         if (request.getYear() != null) {
             allScores = admissionScoreRepository.findByDistrictNameAndYearAndScoreRange(
-                    request.getDistrictName(), request.getYear(), scoreMin, scoreMax);
+                    request.getDistrictName(), request.getYear(), scoreMin, scoreMax, batchType);
             if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
                 List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
                         .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYear(
@@ -93,7 +96,7 @@ public class SchoolService {
         } else {
             Integer startYear = 2023;
             allScores = admissionScoreRepository.findByDistrictNameAndScoreRange(
-                    request.getDistrictName(), startYear, scoreMin, scoreMax);
+                    request.getDistrictName(), startYear, scoreMin, scoreMax, batchType);
             if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
                 List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
                         .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYearAfter(
