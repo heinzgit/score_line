@@ -1,10 +1,10 @@
 package com.scoreline.service;
 
-import com.scoreline.dto.SchoolDTO;
-import com.scoreline.dto.SchoolQueryRequest;
-import com.scoreline.dto.SchoolQueryByRangeRequest;
+import com.scoreline.dto.*;
 import com.scoreline.entity.AdmissionScore;
+import com.scoreline.entity.School;
 import com.scoreline.repository.AdmissionScoreRepository;
+import com.scoreline.repository.SchoolRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -15,31 +15,30 @@ import java.util.stream.Collectors;
 public class SchoolService {
 
     private final AdmissionScoreRepository admissionScoreRepository;
+    private final SchoolRepository schoolRepository;
+
     private static final List<String> BATCH_ORDER = Arrays.asList("名额分配到区", "名额分配到校", "平行志愿");
 
-    public SchoolService(AdmissionScoreRepository admissionScoreRepository) {
+    public SchoolService(AdmissionScoreRepository admissionScoreRepository, SchoolRepository schoolRepository) {
         this.admissionScoreRepository = admissionScoreRepository;
+        this.schoolRepository = schoolRepository;
     }
 
-    public List<AdmissionScore> getSchoolScoreHistory(String schoolName, String districtName, Integer year, String batchType) {
-        String pattern = schoolName.endsWith("*")
-                ? schoolName.substring(0, schoolName.length() - 1) + "%"
-                : schoolName + "%";
-        List<AdmissionScore> scores = admissionScoreRepository.findBySchoolNameLikeWithOptionalFilters(pattern, districtName, year, batchType);
-        System.out.println("DEBUG getSchoolScoreHistory - schoolName: " + schoolName + ", districtName: " + districtName + ", year: " + year + ", batchType: " + batchType);
-        System.out.println("DEBUG query result count: " + scores.size());
-        return scores.stream()
-                .sorted(Comparator
-                        .comparing((AdmissionScore s) -> BATCH_ORDER.indexOf(s.getBatchType()))
-                        .thenComparing(AdmissionScore::getYear, Comparator.reverseOrder())
-                        .thenComparing((s1, s2) -> s2.getScore().compareTo(s1.getScore())))
-                .collect(Collectors.toList());
+    public List<AdmissionScore> getSchoolScoreHistory(String name, String districtName, Integer year, String batchType) {
+        String pattern = name.contains("*") ? name : "%" + name + "%";
+        return admissionScoreRepository.findBySchoolNameLikeWithOptionalFilters(pattern, districtName, year, batchType);
     }
 
     public List<SchoolDTO> querySchoolsByScore(SchoolQueryRequest request) {
-        List<AdmissionScore> allScores;
+        if (request.getDistrictName() == null || request.getScore() == null) {
+            return Collections.emptyList();
+        }
+
+        List<AdmissionScore> allScores = new ArrayList<>();
+
         if (request.getYear() != null) {
-            allScores = admissionScoreRepository.findByDistrictNameAndYear(request.getDistrictName(), request.getYear());
+            allScores = admissionScoreRepository.findByDistrictNameAndYear(
+                    request.getDistrictName(), request.getYear());
             if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
                 List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
                         .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYear(
@@ -47,12 +46,11 @@ public class SchoolService {
                 allScores.addAll(schoolQuotaScores);
             }
         } else {
-            Integer startYear = 2023;
-            allScores = admissionScoreRepository.findByDistrictNameAndYearAfter(request.getDistrictName(), startYear);
+            allScores = admissionScoreRepository.findByDistrictNameAndYearAfter(request.getDistrictName(), 2023);
             if (request.getJuniorHighName() != null && !request.getJuniorHighName().isEmpty()) {
                 List<AdmissionScore> schoolQuotaScores = admissionScoreRepository
                         .findByDistrictNameAndBatchTypeAndJuniorHighNameAndYearAfter(
-                                request.getDistrictName(), "名额分配到校", request.getJuniorHighName(), startYear);
+                                request.getDistrictName(), "名额分配到校", request.getJuniorHighName(), 2023);
                 allScores.addAll(schoolQuotaScores);
             }
         }
@@ -118,6 +116,29 @@ public class SchoolService {
                 .collect(Collectors.toList());
     }
 
+    public List<SchoolInfoDTO> querySchools(SchoolListQueryRequest request) {
+        List<School> schools;
+
+        if (request.getSchoolType() != null && request.getDistrictName() != null) {
+            schools = schoolRepository.findBySchoolTypeAndDistrictName(
+                    request.getSchoolType(), request.getDistrictName());
+        } else if (request.getSchoolType() != null) {
+            schools = schoolRepository.findBySchoolType(request.getSchoolType());
+        } else if (request.getDistrictName() != null) {
+            schools = schoolRepository.findByDistrictName(request.getDistrictName());
+        } else {
+            schools = schoolRepository.findAll();
+        }
+
+        return schools.stream()
+                .filter(s -> request.getSchoolCategory() == null ||
+                        request.getSchoolCategory().equals(s.getSchoolCategory()))
+                .filter(s -> request.getCollegeExitLevel() == null ||
+                        request.getCollegeExitLevel().equals(s.getCollegeExitLevel()))
+                .map(this::toSchoolInfoDTO)
+                .collect(Collectors.toList());
+    }
+
     private SchoolDTO toDTO(AdmissionScore score) {
         SchoolDTO dto = new SchoolDTO();
         dto.setSchoolName(score.getSchoolName());
@@ -126,6 +147,17 @@ public class SchoolService {
         dto.setYear(score.getYear());
         dto.setScore(score.getScore());
         dto.setJuniorHighName(score.getJuniorHighName());
+        return dto;
+    }
+
+    private SchoolInfoDTO toSchoolInfoDTO(School school) {
+        SchoolInfoDTO dto = new SchoolInfoDTO();
+        dto.setId(school.getId());
+        dto.setSchoolName(school.getSchoolName());
+        dto.setSchoolType(school.getSchoolType());
+        dto.setSchoolCategory(school.getSchoolCategory());
+        dto.setCollegeExitLevel(school.getCollegeExitLevel());
+        dto.setDistrictName(school.getDistrictName());
         return dto;
     }
 }
