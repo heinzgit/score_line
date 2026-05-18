@@ -13,9 +13,11 @@ const QueryPage = () => {
   const [form] = Form.useForm()
   const [results, setResults] = useState<SchoolDTO[]>([])
   const [loading, setLoading] = useState(false)
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 20 })
 
   const handleQuery = async (values: { districtName: string; scoreMin: number; scoreMax: number; year?: number; batchType?: string; juniorHighName?: string }) => {
     setLoading(true)
+    setPagination({ current: 1, pageSize: 20 })
     try {
       const data = await schoolService.queryByScoreRange({
         districtName: values.districtName,
@@ -85,7 +87,12 @@ const QueryPage = () => {
           rowKey={(r, i) => `${r.batchType}-${r.schoolName}-${r.year}-${i}`}
           columns={columns}
           loading={loading}
-          pagination={{ pageSize: 20 }}
+          pagination={{
+            ...pagination,
+            showSizeChanger: true,
+            pageSizeOptions: [20, 50, 100],
+            onShowSizeChange: (_, size) => setPagination(p => ({ ...p, pageSize: size })),
+          }}
         />
       </Card>
     </div>

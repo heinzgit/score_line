@@ -176,7 +176,7 @@ public class AiChatService {
 
 ### 2. 按学生分数查询可录取学校
 [API:queryByScore:区名:学生分数:年份:初中名]
-示例：[API:queryByScore:杨浦:720:2024:]
+示例：[API:queryByScore:杨浦:720::]
 返回该分数在该区可达的所有学校（学校录取分 <= 学生分数），按批次分组
 
 ### 3. 按分数区间查询学校

@@ -1,9 +1,6 @@
 package com.scoreline.controller;
 
-import com.scoreline.dto.Result;
-import com.scoreline.dto.SchoolDTO;
-import com.scoreline.dto.SchoolQueryRequest;
-import com.scoreline.dto.SchoolQueryByRangeRequest;
+import com.scoreline.dto.*;
 import com.scoreline.entity.AdmissionScore;
 import com.scoreline.service.SchoolService;
 import org.springframework.web.bind.annotation.*;
@@ -37,5 +34,10 @@ public class SchoolController {
     @PostMapping("/query/range")
     public Result<List<SchoolDTO>> queryByScoreRange(@RequestBody SchoolQueryByRangeRequest request) {
         return Result.success(schoolService.querySchoolsByScoreRange(request));
+    }
+
+    @PostMapping("/compare")
+    public Result<SchoolCompareDTO> compareSchools(@RequestBody SchoolCompareRequest request) {
+        return Result.success(schoolService.compareSchools(request));
     }
 }

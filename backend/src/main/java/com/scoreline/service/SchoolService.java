@@ -160,4 +160,59 @@ public class SchoolService {
         dto.setDistrictName(school.getDistrictName());
         return dto;
     }
+
+    public SchoolCompareDTO compareSchools(SchoolCompareRequest request) {
+        // 查询学校1的分数（按各自的批次筛选）
+        List<AdmissionScore> scores1 = getSchoolScoreHistory(
+                request.getSchoolName1(), request.getDistrictName(), request.getYear(), request.getBatchType1());
+        // 查询学校2的分数（按各自的批次筛选）
+        List<AdmissionScore> scores2 = request.getSchoolName2() != null && !request.getSchoolName2().isEmpty()
+                ? getSchoolScoreHistory(request.getSchoolName2(), request.getDistrictName(), request.getYear(), request.getBatchType2())
+                : Collections.emptyList();
+
+        List<SchoolCompareDTO.CompareRow> comparison = new ArrayList<>();
+
+        // 按年份聚合两所学校的分数
+        Set<Integer> years = new TreeSet<>();
+        for (AdmissionScore s : scores1) if (s.getYear() != null) years.add(s.getYear());
+        for (AdmissionScore s : scores2) if (s.getYear() != null) years.add(s.getYear());
+
+        for (Integer year : years) {
+            SchoolCompareDTO.CompareRow row = new SchoolCompareDTO.CompareRow();
+            row.setYear(year);
+
+            // 学校1在该年的分数
+            for (AdmissionScore s : scores1) {
+                if (year.equals(s.getYear())) {
+                    row.setScore1(s.getScore() != null ? s.getScore().doubleValue() : null);
+                    break;
+                }
+            }
+
+            // 学校2在该年的分数
+            if (!scores2.isEmpty()) {
+                for (AdmissionScore s : scores2) {
+                    if (year.equals(s.getYear())) {
+                        row.setScore2(s.getScore() != null ? s.getScore().doubleValue() : null);
+                        break;
+                    }
+                }
+            }
+
+            // 计算分差
+            if (row.getScore1() != null && row.getScore2() != null) {
+                row.setDiff(row.getScore1() - row.getScore2());
+            }
+
+            comparison.add(row);
+        }
+
+        SchoolCompareDTO result = new SchoolCompareDTO();
+        result.setSchoolName1(request.getSchoolName1());
+        result.setBatchType1(request.getBatchType1());
+        result.setSchoolName2(request.getSchoolName2());
+        result.setBatchType2(request.getBatchType2());
+        result.setComparison(comparison);
+        return result;
+    }
 }

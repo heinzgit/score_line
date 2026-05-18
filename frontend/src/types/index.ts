@@ -54,4 +54,26 @@ export interface ChatRequest {
   year?: number;
 }
 
+export interface SchoolCompareRequest {
+  schoolName1: string;
+  batchType1?: string;
+  schoolName2?: string;
+  batchType2?: string;
+  districtName?: string;
+  year?: number;
+}
+
+export interface SchoolCompareDTO {
+  schoolName1: string;
+  batchType1?: string;
+  schoolName2?: string;
+  batchType2?: string;
+  comparison: {
+    year: number;
+    score1?: number;
+    score2?: number;
+    diff?: number;
+  }[];
+}
+
 export const BATCH_TYPES = ['名额分配到区', '名额分配到校', '平行志愿'] as const;

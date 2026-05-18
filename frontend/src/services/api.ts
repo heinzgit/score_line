@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { SchoolDTO, SchoolQueryRequest, SchoolQueryByRangeRequest, AdmissionScore, Result } from '../types'
+import type { SchoolDTO, SchoolQueryRequest, SchoolQueryByRangeRequest, AdmissionScore, Result, SchoolCompareRequest, SchoolCompareDTO } from '../types'
 
 const api = axios.create({
   baseURL: '/api',
@@ -21,4 +21,7 @@ export const schoolService = {
 
   queryByScoreRange: (params: SchoolQueryByRangeRequest) =>
     api.post<Result<SchoolDTO[]>>('/schools/query/range', params).then(res => res.data.data),
+
+  compareSchools: (params: SchoolCompareRequest) =>
+    api.post<Result<SchoolCompareDTO>>('/schools/compare', params).then(res => res.data.data),
 }
