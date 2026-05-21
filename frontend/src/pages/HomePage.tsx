@@ -20,6 +20,9 @@ const HomePage = () => {
           <Button size="large" onClick={() => navigate('/school-search')}>
             查学校分数线 <ArrowRightOutlined />
           </Button>
+          <Button size="large" onClick={() => navigate('/school-compare')}>
+            学校分数线比较 <ArrowRightOutlined />
+          </Button>
           <Button size="large" icon={<RobotOutlined />} onClick={() => navigate('/ai-chat')}>
             AI智能咨询 <ArrowRightOutlined />
           </Button>
